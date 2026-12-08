@@ -1,0 +1,10 @@
+{
+  "name": "life-science-showdown",
+  "version": "1.0.0",
+  "description": "Classroom game show with printed answer cards, live phone scanning, avatars, and a leaderboard.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.2", "ws": "^8.18.0" },
+  "license": "MIT"
+}
