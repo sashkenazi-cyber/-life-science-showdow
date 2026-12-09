@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Life Science Showdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a classroom game show, loud but readable for students with dyslexia
+   IDEA a TV quiz-show stage: dark studio, four lit answer panels, a strip of contestants along the bottom
+   PICTURE the four answer panels and the contestant strip that lights green as cards are scanned
+   COLOUR deep plum studio #1f1238, panel red #E5484D, blue #2E6BE6, gold #F2B100, green #1F9D55, lime check #7CE38B
+   TYPE Lexend for everything, 800 for the show
+   LAYOUT projector: header row, question, 2x2 panels, contestant strip; phone: status, live camera, 2x5 student grid */
+:root{color-scheme:dark;--bg:#1f1238;--bg2:#2b1a4d;--panel:#342160;--ink:#fbf7ff;--soft:#c9bde3;--line:#4a3678;--A:#E5484D;--B:#2E6BE6;--C:#F2B100;--D:#1F9D55;--ok:#7CE38B;--gold:#FFD34E;--warnc:#FF9F5A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Lexend,Verdana,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:12px 20px;background:var(--panel);font-weight:600}
+button:focus-visible,label.btn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--gold);color:#241a05;font-weight:800}
+button.ghost{background:transparent;border:2px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.muted{color:var(--soft)}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em}
+.conn{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#5a2330;padding:8px 16px;border-radius:999px;z-index:9;font-weight:600}
+
+/* game screen */
+#host{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:22px}
+.spacer{flex:1}
+.pill{background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:600;white-space:nowrap}
+.pill.prac{background:var(--gold);color:#241a05}
+.stage{display:grid;align-content:center;gap:clamp(14px,2.4vh,28px);padding-block:clamp(14px,3vh,36px);overflow:auto}
+.qtag{color:var(--gold);font-weight:600;font-size:20px}
+.qtext{font-size:clamp(28px,4.2vw,58px);font-weight:800;max-width:30ch}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px)}
+.opt{position:relative;display:flex;align-items:center;gap:18px;border-radius:20px;padding:clamp(14px,2vh,24px) 22px;font-size:clamp(20px,2.3vw,34px);font-weight:600;color:#fff;overflow:hidden;min-height:clamp(70px,11vh,120px)}
+.opt .let{flex:none;width:1.9em;height:1.9em;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800}
+.opt.C{color:#241a05}.opt.C .let{background:rgba(0,0,0,.14)}
+.opt.A{background:var(--A)}.opt.B{background:var(--B)}.opt.C{background:var(--C)}.opt.D{background:var(--D)}
+.opt .txt{flex:1}
+.opt .cnt{font-weight:800;font-size:.9em}
+.opt .bar{position:absolute;left:0;bottom:0;height:8px;background:rgba(255,255,255,.75);transition:width .6s}
+.reveal .opt.no{opacity:.28}
+.reveal .opt.yes{box-shadow:0 0 0 6px var(--ok)}
+.why{background:var(--bg2);border-left:8px solid var(--ok);border-radius:12px;padding:14px 20px;font-size:clamp(18px,1.7vw,24px)}
+.timer{position:relative;width:76px;height:76px;flex:none}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:26px}
+.strip{display:flex;gap:clamp(6px,1vw,14px);justify-content:center;flex-wrap:wrap;padding-block:12px 16px;border-top:1px solid var(--line);background:#1a0f30}
+.who{display:grid;justify-items:center;gap:4px;width:clamp(64px,7.4vw,104px);text-align:center}
+.av{position:relative;width:clamp(48px,5.6vw,80px);aspect-ratio:1;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:800;font-size:clamp(16px,1.6vw,24px);border:4px solid #5a4a7e;transition:border-color .25s,transform .25s}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.who .nm{font-size:clamp(12px,1vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.who.on .av{border-color:var(--ok);transform:translateY(-3px)}
+.who.on .av::after{content:"✓";position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#0b3a17;display:grid;place-items:center;font-size:16px;font-weight:800}
+.who.miss .av{border-color:var(--warnc)}
+.who.miss .av::after{content:"!";position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:var(--warnc);color:#3a1600;display:grid;place-items:center;font-size:16px;font-weight:800}
+.who.off .av{opacity:.55}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+.lobby{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lobby h1{font-size:clamp(40px,6vw,88px);font-weight:800}
+.lobby h1 em{font-style:normal;color:var(--gold)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px}
+.topic{display:flex;align-items:center;gap:12px;font-size:18px}
+.topic input{width:24px;height:24px;accent-color:var(--gold)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.board{display:grid;gap:12px;max-width:1100px;width:100%;margin-inline:auto}
+.lrow{display:grid;grid-template-columns:52px 64px minmax(0,1fr) auto;align-items:center;gap:16px;background:var(--bg2);border-radius:18px;padding:10px 18px;font-size:clamp(20px,2vw,30px)}
+.lrow .rk{font-weight:800;font-size:1.2em;color:var(--gold);text-align:center}
+.lrow .av{width:56px;border-width:3px;font-size:18px}
+.lrow .pts{font-weight:800;white-space:nowrap}
+.lrow .up{color:var(--ok);font-size:.7em;margin-left:8px}
+.lrow .gain{color:var(--soft);font-size:.65em;margin-left:10px}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2vw,28px)}
+.pod{display:grid;justify-items:center;gap:8px;text-align:center}
+.pod .av{width:clamp(80px,9vw,130px);border-width:5px;font-size:28px}
+.pod .blk{width:clamp(120px,14vw,200px);border-radius:16px 16px 0 0;display:grid;place-items:center;font-size:44px;font-weight:800;color:#241a05}
+.pod.p1 .blk{height:clamp(150px,24vh,240px);background:var(--gold)}
+.pod.p2 .blk{height:clamp(110px,17vh,170px);background:#d9d3e8}
+.pod.p3 .blk{height:clamp(80px,12vh,120px);background:#e3a16b}
+.pod b{font-size:clamp(18px,1.8vw,26px)}
+
+/* scanner phone */
+#scan{max-width:620px;margin-inline:auto;padding-block:14px 40px;display:grid;gap:12px}
+.status{background:var(--bg2);border-radius:16px;padding:12px 16px;display:grid;gap:2px}
+.status b{font-size:19px}
+.status.open{border:2px solid var(--ok)}
+.status.locked{border:2px solid var(--line)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#241a05}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cam .start{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;padding:16px}
+.cam .start button{font-size:22px;padding:18px 28px}
+.cam.locked canvas{opacity:.4}
+.flash{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.7);border-radius:10px;padding:6px 10px;font-weight:600;font-size:15px}
+label.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--panel);color:var(--ink);font-weight:600;font-size:16px;border-radius:14px;padding:12px;cursor:pointer;text-align:center}
+label.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.sgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding-top:8px}
+.sgrid .who{width:auto;padding:4px}
+.sgrid .av{width:min(100%,62px)}
+.sgrid .ans{font-weight:800;font-size:15px;min-height:20px}
+.sheet{position:fixed;inset:auto 0 0 0;background:var(--bg2);border-top:2px solid var(--line);border-radius:20px 20px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;z-index:5}
+.sheet .abcd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sheet .abcd button{font-size:26px;font-weight:800;padding:16px 0;color:#fff}
+.note{font-size:14px;color:var(--soft);margin:0}
+.warn{background:#5a2330;border-radius:12px;padding:10px 14px}
+@media(max-width:760px){.lobby{grid-template-columns:1fr}.grid4{grid-template-columns:1fr}.top{gap:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="conn" id="conn" hidden>Reconnecting…</div>
+
+<!-- ============ GAME SCREEN ============ -->
+<div id="host" hidden>
+  <div class="top wrap">
+    <span class="brand">Life Science Showdown</span>
+    <span class="pill" id="hQnum"></span>
+    <span class="spacer"></span>
+    <span class="pill" id="hCount"></span>
+    <div class="timer" id="hTimer" hidden><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#4a3678" stroke-width="5"/><circle id="hRing" cx="20" cy="20" r="17" fill="none" stroke="#FFD34E" stroke-width="5" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="0"/></svg><span id="hSec">30</span></div>
+    <div class="ctrl" id="hCtrl"></div>
+  </div>
+  <div class="stage wrap" id="hStage"></div>
+  <div class="strip wrap" id="hStrip"></div>
+</div>
+
+<!-- ============ SCANNER ============ -->
+<div id="scan" class="wrap" hidden>
+  <div class="row"><b style="font-size:21px">📱 Scanner</b><span class="spacer"></span><button class="ghost" id="logout">Log out</button></div>
+  <div class="tabs"><button id="tCards" aria-pressed="true">Answer cards</button><button id="tPhotos" aria-pressed="false">Student photos</button></div>
+  <section id="sCards" style="display:grid;gap:12px">
+    <div class="status" id="sStatus"><b>Connecting…</b><span class="muted"></span></div>
+    <div class="cam" id="cam">
+      <video id="vid" playsinline muted></video>
+      <canvas id="ov"></canvas>
+      <div class="flash" id="flash" hidden></div>
+      <div class="start" id="camStart"><button class="go" id="camBtn">📷 Start camera</button><span class="muted">Point the phone at the class. Cards turn green when they are read.</span></div>
+    </div>
+    <label class="btn">Camera not working? Take a photo instead<input id="sFile" type="file" accept="image/*" capture="environment"></label>
+    <p class="note">Tap a student to enter an answer by hand.</p>
+    <div class="sgrid" id="sGrid"></div>
+  </section>
+  <section id="sPhotos" hidden style="display:grid;gap:12px">
+    <p class="muted" style="margin:0">Tap a student, then take a photo of their face. It becomes their avatar on the game screen.</p>
+    <div class="sgrid" id="pGrid"></div>
+    <input id="pFile" type="file" accept="image/*" capture="environment" hidden>
+    <p class="note">Photos are kept on your game server only. Remove one by tapping the student, or use “Clear all photos” on the game screen.</p>
+  </section>
+</div>
+<div class="sheet" id="sheet" hidden></div>
+
+<script src="/questions.js"></script>
+<script src="/cv.js"></script>
+<script src="/aruco.js"></script>
+<script>
+{
+const SH = window.SHOWDOWN;
+const Q = SH.buildQuestions();
+const QMAP = Object.fromEntries(Q.all.map(q => [q.id, q]));
+const LET = ['A','B','C','D'];
+const STUDENTS = SH.STUDENTS.map(([n,name]) => ({ n, name, key:'s'+n, first:name.split(' ')[0] }));
+{ const cnt = {}; STUDENTS.forEach(s => cnt[s.first] = (cnt[s.first]||0)+1); STUDENTS.forEach(s => { if (cnt[s.first]>1) s.first += ' ' + s.name.split(' ').pop()[0] + '.'; }); }
+const TINT = ['#8e5cf6','#e5484d','#2e6be6','#1f9d55','#f28c28','#d6409f','#0ea5a4','#b45309','#6366f1','#65a30d'];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const okLet = v => typeof v === 'string' && /^[ABCD]$/.test(v);
+const okImg = v => typeof v === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v);
+
+let role = null, state = null, answers = {}, scores = null, avatars = {}, clockSkew = 0, ws = null;
+
+/* ---------- connection ---------- */
+function connect(){
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onopen = () => { $('conn').hidden = true; };
+  ws.onclose = () => { $('conn').hidden = false; setTimeout(connect, 1500); };
+  ws.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (m.type === 'state'){ state = m.state; answers = m.answers || {}; scores = m.scores; clockSkew = m.serverNow - Date.now(); render(); }
+    else if (m.type === 'avatars'){ avatars = {}; Object.entries(m.avatars || {}).forEach(([k,v]) => { if (okImg(v)) avatars[k] = v; }); render(); }
+  };
+}
+const send = obj => { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(obj)); return true; } return false; };
+const act = (action, data) => send({ type:'action', action, data: data || {} });
+
+/* ---------- shared bits ---------- */
+function avatar(st){
+  const a = el('div','av'); const img = avatars[st.key];
+  if (img){ const i = el('img'); i.alt = st.name; i.src = img; a.appendChild(i); }
+  else { a.textContent = st.name.split(' ').map(w => w[0]).join(''); a.style.background = TINT[(st.n-1) % TINT.length]; }
+  return a;
+}
+function whoEl(st, cls){ const w = el('div','who' + (cls ? ' ' + cls : '')); w.appendChild(avatar(st)); w.appendChild(el('div','nm',st.first)); return w; }
+const curQ = () => state && state.list && QMAP[state.list[state.idx]];
+const answeredCount = () => STUDENTS.filter(s => okLet(answers[s.key])).length;
+
+/* ============ GAME SCREEN ============ */
+const settings = { topics: new Set(SH.TOPICS), dur: 30, practice: true };
+const confirm2 = {};
+function twoTap(key, label, sure, fn, cls){
+  return [confirm2[key] ? sure : label, () => { if (confirm2[key]) { confirm2[key] = false; fn(); } else { confirm2[key] = true; setTimeout(() => { confirm2[key] = false; render(); }, 4000); } render(); }, cls || 'ghost'];
+}
+function ctrlButtons(list){ const c = $('hCtrl'); c.replaceChildren(); list.forEach(([t,fn,cls]) => { const b = el('button',cls||'',t); b.onclick = fn; c.appendChild(b); }); }
+function hostStrip(mode, q){
+  const s = $('hStrip'); s.replaceChildren();
+  STUDENTS.forEach(st => {
+    let cls = '';
+    if (mode === 'answers') cls = okLet(answers[st.key]) ? 'on' : 'off';
+    if (mode === 'practice') { const a = answers[st.key]; cls = !okLet(a) ? 'off' : (a === LET[q.ans] ? 'on' : 'miss'); }
+    s.appendChild(whoEl(st, cls));
+  });
+}
+document.addEventListener('keydown', e => {
+  if (role !== 'game' || e.target.closest('input,select,button')) return;
+  if (state && state.phase !== 'lobby' && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); act('next'); }
+});
+setInterval(() => {
+  if (role !== 'game' || !state || state.phase !== 'question') return;
+  const left = Math.max(0, state.dur - (Date.now() + clockSkew - state.startAt) / 1000);
+  $('hSec').textContent = Math.ceil(left);
+  $('hRing').setAttribute('stroke-dashoffset', (106.8 * (1 - left / state.dur)).toFixed(1));
+}, 200);
+
+function renderHost(){
+  const stage = $('hStage'); stage.replaceChildren(); stage.className = 'stage wrap';
+  $('hTimer').hidden = true; $('hCount').hidden = true; $('hQnum').hidden = true;
+  if (!state){ stage.appendChild(el('p','muted','Connecting to the game server…')); return; }
+  const n = state.list.length, answered = answeredCount();
+
+  if (state.phase === 'lobby'){
+    const L = el('div','lobby');
+    const left = el('div'); left.style.cssText = 'display:grid;gap:18px';
+    const h = el('h1'); h.append('Life Science ', Object.assign(el('em'), { textContent:'Showdown' })); left.appendChild(h);
+    const p = el('p','qtext','Hold up your card to check in!'); p.style.fontSize = 'clamp(22px,2.6vw,34px)'; left.appendChild(p);
+    left.appendChild(el('p','muted',`${answered} of ${STUDENTS.length} cards checked in. Turn the card so your letter is on top; the black code faces the scanner.`));
+    const right = el('div','card');
+    right.appendChild(el('h3','','Game settings'));
+    const pr = el('label','topic'); const pc = el('input'); pc.type = 'checkbox'; pc.id = 'optPractice'; pc.checked = settings.practice;
+    pc.onchange = () => { settings.practice = pc.checked; render(); }; pr.append(pc, 'Start with 4 card-practice questions (A, B, C, D)'); right.appendChild(pr);
+    SH.TOPICS.forEach(t => {
+      const lab = el('label','topic'); const cb = el('input'); cb.type = 'checkbox'; cb.id = 'tp-' + t.replace(/\W+/g,''); cb.checked = settings.topics.has(t);
+      cb.onchange = () => { cb.checked ? settings.topics.add(t) : settings.topics.delete(t); render(); };
+      lab.append(cb, `${t} (${Q.bank.filter(q => q.t === t).length})`); right.appendChild(lab);
+    });
+    const tr = el('div','row'); const sel = el('select'); sel.id = 'durSel';
+    [20,30,45,60].forEach(v => { const o = el('option','',`${v} seconds`); o.value = v; if (v === settings.dur) o.selected = true; sel.appendChild(o); });
+    sel.onchange = () => settings.dur = +sel.value; tr.append('Time per question', sel); right.appendChild(tr);
+    const count = Q.bank.filter(q => settings.topics.has(q.t)).length + (settings.practice ? 4 : 0);
+    const go = el('button','go',`Start game · ${count} questions`); go.disabled = !count;
+    go.onclick = () => act('start', { topics:[...settings.topics], dur:settings.dur, practice:settings.practice }); right.appendChild(go);
+    const [t2, f2, c2] = twoTap('photos','Clear all photos','Tap again to delete all photos', () => act('clearPhotos'));
+    const cp = el('button',c2,t2); cp.onclick = f2; right.appendChild(cp);
+    L.append(left, right); stage.appendChild(L);
+    hostStrip('answers');
+    ctrlButtons([['Fullscreen', () => document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}), 'ghost'], ['Log out', logout, 'ghost']]);
+    return;
+  }
+
+  const q = curQ();
+  $('hQnum').hidden = false;
+  $('hQnum').className = 'pill' + (q && q.practice && state.phase !== 'end' ? ' prac' : '');
+  const realN = state.list.filter(id => !QMAP[id].practice).length, realIdx = state.list.slice(0, state.idx + 1).filter(id => !QMAP[id].practice).length;
+  $('hQnum').textContent = state.phase === 'end' ? 'Final results' : (q.practice ? `Card practice ${state.idx + 1} of 4 · no points` : `Question ${realIdx} of ${realN}`);
+  const endBtn = twoTap('end','End game','Tap again to end the game', () => act('end'));
+
+  if (state.phase === 'question' || state.phase === 'reveal'){
+    const rev = state.phase === 'reveal';
+    $('hCount').hidden = false; $('hCount').textContent = `${answered} / ${STUDENTS.length} answered`;
+    $('hTimer').hidden = rev;
+    stage.classList.toggle('reveal', rev);
+    stage.appendChild(el('div','qtag',q.t));
+    stage.appendChild(el('div','qtext',q.q));
+    const g = el('div','grid4'); const counts = [0,0,0,0];
+    Object.values(answers).forEach(a => { if (okLet(a)) counts[LET.indexOf(a)]++; });
+    q.c.forEach((txt, i) => {
+      const o = el('div', `opt ${LET[i]}` + (rev ? (i === q.ans ? ' yes' : ' no') : ''));
+      o.appendChild(el('span','let',LET[i])); o.appendChild(el('span','txt',txt));
+      if (rev){ o.appendChild(el('span','cnt',String(counts[i]))); const b = el('span','bar'); b.style.width = (answered ? counts[i] / answered * 100 : 0) + '%'; o.appendChild(b); }
+      g.appendChild(o);
+    });
+    stage.appendChild(g);
+    if (rev) stage.appendChild(el('div','why','✔ ' + q.why));
+    hostStrip(rev && q.practice ? 'practice' : 'answers', q);
+    const nextLabel = q.practice && state.idx + 1 < n ? 'Next →' : 'Leaderboard →';
+    ctrlButtons(rev ? [endBtn, [nextLabel, () => act('next'), 'go']] : [endBtn, ['+10 s', () => act('addTime'), 'ghost'], ['Reveal answer', () => act('reveal'), 'go']]);
+    return;
+  }
+
+  const total = (scores && scores.total) || {};
+  const ranked = STUDENTS.map(st => ({ st, p: total[st.key] || 0 })).sort((a,b) => b.p - a.p || a.st.n - b.st.n);
+  if (state.phase === 'board'){
+    const h = el('h2','','Leaderboard'); h.style.fontSize = 'clamp(30px,3.6vw,52px)'; stage.appendChild(h);
+    const B = el('div','board'); const prev = scores.prevRank || {}, last = scores.last || {};
+    ranked.slice(0,5).forEach((r, i) => {
+      const row = el('div','lrow'); row.appendChild(el('div','rk',String(i + 1))); row.appendChild(avatar(r.st));
+      const nm = el('div'); nm.append(r.st.name); const was = prev[r.st.key];
+      if (was && was > i + 1) nm.appendChild(el('span','up',`▲ ${was - (i + 1)}`));
+      row.appendChild(nm);
+      const pts = el('div','pts',r.p.toLocaleString()); const g = last[r.st.key]; if (g && g.pts) pts.appendChild(el('span','gain','+' + g.pts)); row.appendChild(pts);
+      B.appendChild(row);
+    });
+    stage.appendChild(B);
+    hostStrip('');
+    ctrlButtons([endBtn, [state.idx + 1 >= n ? 'Final results →' : 'Next question →', () => act('next'), 'go']]);
+    return;
+  }
+  if (state.phase === 'end'){
+    const h = el('h2','','Champions!'); h.style.cssText = 'font-size:clamp(34px,4.4vw,64px);text-align:center'; stage.appendChild(h);
+    const P = el('div','podium');
+    [[1,'p2'],[0,'p1'],[2,'p3']].forEach(([i,c]) => { const r = ranked[i]; if (!r) return; const d = el('div','pod ' + c); d.appendChild(avatar(r.st)); d.appendChild(el('b','',r.st.name)); d.appendChild(el('div','muted',r.p.toLocaleString() + ' pts')); d.appendChild(el('div','blk',String(i + 1))); P.appendChild(d); });
+    stage.appendChild(P);
+    hostStrip('');
+    ctrlButtons([['New game', () => act('next'), 'go']]);
+  }
+}
+
+/* ============ SCANNER ============ */
+const detector = window.AR ? new AR.Detector({ dictionaryName:'ARUCO_MIP_36h12', maxHammingDistance:4 }) : null;
+const scanOpen = () => state && (state.phase === 'question' || state.phase === 'lobby');
+let photoFor = null;
+
+function renderScan(){
+  const st = $('sStatus'); st.className = 'status ' + (scanOpen() ? 'open' : 'locked');
+  $('cam').classList.toggle('locked', !scanOpen());
+  const answered = answeredCount(); const q = curQ();
+  let head = 'Connecting…', sub = '';
+  if (state){
+    if (state.phase === 'lobby'){ head = 'Check-in: scan cards now'; sub = `${answered} of ${STUDENTS.length} checked in`; }
+    else if (state.phase === 'question'){ head = q.practice ? `Card practice ${state.idx + 1}: scanning OPEN` : `Question: scanning OPEN`; sub = `${answered} of ${STUDENTS.length} answered`; }
+    else if (state.phase === 'reveal'){ head = 'Answer shown: scanning paused'; sub = 'Wait for the next question.'; }
+    else if (state.phase === 'board'){ head = 'Leaderboard on screen'; sub = 'Scanning paused.'; }
+    else { head = 'Game over'; sub = 'Great job!'; }
+  }
+  st.children[0].textContent = head; st.children[1].textContent = sub;
+  const g = $('sGrid'); g.replaceChildren();
+  STUDENTS.forEach(s => {
+    const a = answers[s.key]; const w = whoEl(s, okLet(a) ? 'on' : 'off'); w.setAttribute('role','button'); w.tabIndex = 0;
+    w.appendChild(el('div','ans', state && state.phase === 'lobby' ? (okLet(a) ? 'ready' : '') : (okLet(a) ? a : '')));
+    w.onclick = () => openSheet(s); g.appendChild(w);
+  });
+  const pg = $('pGrid'); pg.replaceChildren();
+  STUDENTS.forEach(s => {
+    const w = whoEl(s, avatars[s.key] ? 'on' : ''); w.setAttribute('role','button'); w.tabIndex = 0;
+    w.appendChild(el('div','ans', avatars[s.key] ? 'retake' : 'add photo'));
+    w.onclick = () => photoSheet(s); pg.appendChild(w);
+  });
+}
+function sheet(title){ const sh = $('sheet'); sh.replaceChildren(); sh.hidden = false; sh.appendChild(el('b','',title)); return sh; }
+function closeSheet(){ $('sheet').hidden = true; }
+function openSheet(s){
+  if (!scanOpen()) return;
+  const sh = sheet(`Enter answer for ${s.name}`); const row = el('div','abcd');
+  LET.forEach(L => { const b = el('button','',L); b.style.background = `var(--${L})`; if (L === 'C') b.style.color = '#241a05'; b.onclick = () => { send({ type:'answer', patch:{ [s.key]: L } }); closeSheet(); }; row.appendChild(b); });
+  sh.appendChild(row);
+  const r2 = el('div','row'); const clr = el('button','ghost','Clear answer'); clr.onclick = () => { send({ type:'answer', patch:{ [s.key]: '' } }); closeSheet(); };
+  const cancel = el('button','','Cancel'); cancel.onclick = closeSheet; r2.append(clr, cancel); sh.appendChild(r2);
+}
+function photoSheet(s){
+  const sh = sheet(`Photo for ${s.name}`); const r = el('div','row');
+  const take = el('button','go', avatars[s.key] ? 'Retake photo' : 'Take photo');
+  take.onclick = () => { photoFor = s; closeSheet(); $('pFile').value = ''; $('pFile').click(); }; r.appendChild(take);
+  if (avatars[s.key]){ const rm = el('button','ghost','Remove photo'); rm.onclick = () => { send({ type:'avatar', key:s.key, img:null }); closeSheet(); }; r.appendChild(rm); }
+  const cancel = el('button','','Cancel'); cancel.onclick = closeSheet; r.appendChild(cancel); sh.appendChild(r);
+}
+
+function answerFromCorners(c){
+  const cy = (c[0].y + c[1].y + c[2].y + c[3].y) / 4;
+  const e = [[0,1],[1,2],[2,3],[3,0]].map(([a,b]) => (c[a].y + c[b].y) / 2 - cy);
+  let k = 0; e.forEach((v,i) => { if (v < e[k]) k = i; }); return LET[k];
+}
+const work = document.createElement('canvas'); const wctx = work.getContext('2d', { willReadFrequently:true });
+function detectIn(src, sw, sh, maxW){
+  const sc = Math.min(1, maxW / Math.max(sw, sh)); const w = Math.round(sw * sc), h = Math.round(sh * sc);
+  work.width = w; work.height = h; wctx.drawImage(src, 0, 0, w, h);
+  return detector.detect(wctx.getImageData(0, 0, w, h)).filter(m => m.id >= 1 && m.id <= STUDENTS.length)
+    .map(m => ({ id:m.id, d:m.hammingDistance, a:answerFromCorners(m.corners), pts:m.corners.map(p => ({ x:p.x / sc, y:p.y / sc })) }));
+}
+function drawOverlay(list, sw, sh){
+  const ov = $('ov'); const box = ov.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  ov.width = Math.round(box.width * dpr); ov.height = Math.round(box.height * dpr);
+  const x = ov.getContext('2d'); x.clearRect(0, 0, ov.width, ov.height);
+  const sc = Math.min(ov.width / sw, ov.height / sh), ox = (ov.width - sw * sc) / 2, oy = (ov.height - sh * sc) / 2;
+  x.lineWidth = 4 * dpr; x.font = `800 ${16 * dpr}px Lexend, sans-serif`;
+  list.forEach(m => {
+    x.strokeStyle = '#7CE38B'; x.beginPath(); m.pts.forEach((p,i) => i ? x.lineTo(ox + p.x * sc, oy + p.y * sc) : x.moveTo(ox + p.x * sc, oy + p.y * sc)); x.closePath(); x.stroke();
+    const s = STUDENTS[m.id - 1]; const p = m.pts.reduce((a,b) => (b.y < a.y ? b : a));
+    const label = `${s.first} ${state && state.phase === 'lobby' ? '✓' : m.a}`; const tw = x.measureText(label).width + 12 * dpr;
+    x.fillStyle = '#0b3a17'; x.fillRect(ox + p.x * sc, oy + p.y * sc - 24 * dpr, tw, 22 * dpr);
+    x.fillStyle = '#7CE38B'; x.fillText(label, ox + p.x * sc + 6 * dpr, oy + p.y * sc - 7 * dpr);
+  });
+}
+// A card counts once the same student + letter is seen twice in a row (stops flicker while turning the card).
+const seen = {}; const pending = {};
+function handleDetections(list){
+  const now = Date.now(); const patch = {};
+  list.forEach(m => {
+    const s = STUDENTS[m.id - 1]; const letter = state && state.phase === 'lobby' ? 'A' : m.a;
+    const prev = seen[s.key];
+    if (prev && prev.a === letter && now - prev.t < 2000) { prev.n++; prev.t = now; } else seen[s.key] = { a: letter, n: 1, t: now };
+    const p = pending[s.key];
+    const alreadySent = p && p.a === letter && now - p.at < 3000;
+    if (seen[s.key].n >= 2 && answers[s.key] !== letter && !alreadySent) { patch[s.key] = letter; pending[s.key] = { a: letter, at: now }; }
+  });
+  if (Object.keys(patch).length && scanOpen()) {
+    send({ type:'answer', patch });
+    const f = $('flash'); f.hidden = false; f.textContent = 'Sent: ' + Object.entries(patch).map(([k,v]) => STUDENTS.find(s => s.key === k).first + (state.phase === 'lobby' ? '' : ' ' + v)).join(', ');
+    clearTimeout(handleDetections.t); handleDetections.t = setTimeout(() => f.hidden = true, 1800);
+  }
+}
+let running = false;
+async function startCamera(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $('camStart').replaceChildren(el('div','warn','This browser cannot open the live camera. Use “Take a photo instead” below.')); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } }, audio:false });
+    const v = $('vid'); v.srcObject = stream; await v.play();
+    $('camStart').hidden = true; running = true; loop();
+  } catch (e) {
+    $('camStart').replaceChildren(el('div','warn','The camera did not open. Allow camera access for this site in the phone’s settings, then reload. Or use “Take a photo instead”.'));
+  }
+}
+async function loop(){
+  if (!running) return;
+  const v = $('vid'); const t0 = performance.now();
+  if (v.videoWidth && detector && !document.hidden){
+    const list = detectIn(v, v.videoWidth, v.videoHeight, 1920);
+    drawOverlay(list, v.videoWidth, v.videoHeight);
+    if (scanOpen()) handleDetections(list);
+  }
+  const spent = performance.now() - t0;
+  setTimeout(loop, Math.max(80, spent * 0.6));
+}
+$('camBtn').onclick = startCamera;
+
+async function loadBitmap(file){
+  try { return await createImageBitmap(file, { imageOrientation:'from-image' }); }
+  catch (e) { return await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+}
+$('sFile').onchange = async e => {
+  const f = e.target.files && e.target.files[0]; if (!f || !detector) return;
+  if (!scanOpen()) return;
+  let img; try { img = await loadBitmap(f); } catch (x) { return; }
+  const found = {};
+  [2600, 1400].forEach(mw => detectIn(img, img.width, img.height, mw).forEach(m => { if (!found[m.id] || m.d < found[m.id].d) found[m.id] = m; }));
+  const list = Object.values(found);
+  if (!running){ $('camStart').hidden = true; const v = $('vid'); v.hidden = true; }
+  drawOverlay(list, img.width, img.height);
+  const patch = {}; list.forEach(m => patch['s' + m.id] = state.phase === 'lobby' ? 'A' : m.a);
+  if (list.length) send({ type:'answer', patch });
+  const fl = $('flash'); fl.hidden = false; fl.textContent = list.length ? `Read ${list.length} card${list.length > 1 ? 's' : ''} from the photo` : 'No cards found in that photo';
+};
+$('pFile').onchange = async e => {
+  const f = e.target.files && e.target.files[0]; if (!f || !photoFor) return;
+  try {
+    const img = await loadBitmap(f);
+    const side = Math.min(img.width, img.height) * 0.82;
+    const sx = (img.width - side) / 2, sy = Math.max(0, Math.min(img.height - side, img.height * 0.42 - side / 2));
+    const cv = document.createElement('canvas'); cv.width = cv.height = 192;
+    cv.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, 192, 192);
+    send({ type:'avatar', key:photoFor.key, img: cv.toDataURL('image/jpeg', 0.74) });
+  } catch (x) {}
+  photoFor = null;
+};
+$('tCards').onclick = () => { $('sCards').hidden = false; $('sPhotos').hidden = true; $('tCards').setAttribute('aria-pressed','true'); $('tPhotos').setAttribute('aria-pressed','false'); };
+$('tPhotos').onclick = () => { $('sCards').hidden = true; $('sPhotos').hidden = false; $('tCards').setAttribute('aria-pressed','false'); $('tPhotos').setAttribute('aria-pressed','true'); };
+
+async function logout(){ try { await fetch('/api/logout', { method:'POST' }); } catch (e) {} location.href = '/'; }
+$('logout').onclick = logout;
+
+function render(){ if (role === 'game') renderHost(); else if (role === 'scanner') renderScan(); }
+
+fetch('/api/me').then(r => r.ok ? r.json() : Promise.reject()).then(j => {
+  role = j.role;
+  if (role === 'game' && location.pathname !== '/game') return location.replace('/game');
+  if (role === 'scanner' && location.pathname !== '/scan') return location.replace('/scan');
+  $('host').hidden = role !== 'game'; $('scan').hidden = role !== 'scanner';
+  render(); connect();
+}).catch(() => { location.href = '/'; });
+}
+</script>
+</body>
+</html>
