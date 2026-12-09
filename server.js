@@ -7,7 +7,11 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-const { buildQuestions, STUDENTS, TOPICS } = require('./public/questions.js');
+// Files can sit in a "public" folder or right next to server.js — either upload layout works.
+const findFile = name => [path.join(__dirname, 'public', name), path.join(__dirname, name)].find(f => fs.existsSync(f));
+const missing = ['questions.js', 'cv.js', 'aruco.js', 'app.html', 'login.html'].filter(n => !findFile(n));
+if (missing.length) { console.error('MISSING FILES — upload these to GitHub next to server.js: ' + missing.join(', ')); process.exit(1); }
+const { buildQuestions, STUDENTS, TOPICS } = require(findFile('questions.js'));
 
 const PORT = process.env.PORT || 3000;
 const PASSWORDS = { game: process.env.GAME_PASSWORD || '', scanner: process.env.SCANNER_PASSWORD || '' };
@@ -58,9 +62,8 @@ function samePassword(a, b) {
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '50kb' }));
-const PUB = path.join(__dirname, 'public');
 
-app.get('/', (req, res) => res.sendFile(path.join(PUB, 'login.html')));
+app.get('/', (req, res) => res.sendFile(findFile('login.html')));
 app.get('/health', (req, res) => res.send('ok'));
 const tries = new Map();
 app.post('/api/login', (req, res) => {
@@ -80,14 +83,13 @@ app.post('/api/logout', (req, res) => { const t = cookies(req).lss; if (t) sessi
 
 // Everything below needs a login.
 app.use((req, res, next) => {
-  if (req.path === '/login.css') return next();
   const s = sessionOf(req);
   if (!s) return req.accepts('html') ? res.redirect('/?next=' + encodeURIComponent(req.path)) : res.status(401).end();
   req.role = s.role; next();
 });
 app.get('/api/me', (req, res) => res.json({ role: req.role }));
-app.get(['/game', '/scan'], (req, res) => res.sendFile(path.join(PUB, 'app.html')));
-app.use(express.static(PUB, { index: false }));
+app.get(['/game', '/scan'], (req, res) => res.sendFile(findFile('app.html')));
+['questions.js', 'cv.js', 'aruco.js'].forEach(n => app.get('/' + n, (req, res) => res.type('application/javascript').sendFile(findFile(n))));
 
 /* ---------------- game rules ---------------- */
 const curKey = () => (G.state.phase === 'lobby' ? 'lobby' : 'q' + G.state.idx);

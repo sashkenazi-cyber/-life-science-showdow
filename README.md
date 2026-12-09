@@ -20,10 +20,10 @@ You will put it online once (about 15–20 minutes). After that you just open yo
 1. Sign in to github.com and click **New** (or the **+** in the top right, then **New repository**).
 2. Name it `life-science-showdown`. Choose **Private**. Click **Create repository**.
 3. On the next page, click the link **uploading an existing file**.
-4. Open the unzipped folder on your computer. Select everything inside it (`server.js`, `package.json`, `package-lock.json`, `README.md`, and the `public` folder) and drag it into the GitHub page.
+4. Open the unzipped folder on your computer. Select all the files inside it (`server.js`, `package.json`, `package-lock.json`, `README.md`, `app.html`, `login.html`, `questions.js`, `cv.js`, `aruco.js`) and drag them into the GitHub page.
 5. Wait for the files to finish uploading, then click **Commit changes**.
 
-Check: your repository should show `server.js`, `package.json`, and a `public` folder.
+Check: your repository should list all 9 files. (Older copies with a `public` folder also work.)
 
 ## Step 2: Create the game on Railway
 
@@ -92,7 +92,7 @@ The game saves photos and the current game in a file on the server. If Railway r
 
 ## Changing questions
 
-Questions are in `public/questions.js`. Each question lists the correct answer **first**; the game mixes up the order. Edit the file on GitHub (pencil icon) and commit. Railway redeploys by itself.
+Questions are in `questions.js`. Each question lists the correct answer **first**; the game mixes up the order. Edit the file on GitHub (pencil icon) and commit. Railway redeploys by itself.
 
 ## Privacy
 
